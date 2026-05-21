@@ -1,0 +1,64 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Legal Case Management{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'cases/app.css' %}">
+  </head>
+  <body>
+    {% if request.user.is_authenticated %}
+      <div class="app-shell">
+        <aside class="sidebar">
+          <div class="brand">Legal Case Management</div>
+          <span class="role-pill">{{ current_role|default:"user" }}</span>
+          <nav>
+            <a href="{% url 'dashboard' %}">Dashboard</a>
+            <a href="{% url 'matter_list' %}">Matters</a>
+            {% if is_staff_role_user %}<a href="{% url 'client_list' %}">Clients</a>{% endif %}
+            <a href="{% url 'task_queue' %}">Tasks</a>
+            <a href="{% url 'deadline_calendar' %}">Deadlines</a>
+            <a href="{% url 'search' %}">Search</a>
+            {% if is_staff_role_user %}
+              <a href="{% url 'export_deadlines' %}">Deadline export</a>
+              <a href="{% url 'integrations' %}">Integrations</a>
+            {% endif %}
+            {% if is_firm_admin_user %}
+              <a href="{% url 'admin_users' %}">Users</a>
+              <a href="{% url 'admin_practice_areas' %}">Practice areas</a>
+              <a href="{% url 'admin_retention' %}">Retention</a>
+              <a href="{% url 'import_export' %}">Import / export</a>
+              <a href="{% url 'audit_log' %}">Audit log</a>
+            {% endif %}
+            <a href="{% url 'notifications' %}">Notifications ({{ unread_notification_count }})</a>
+            <a href="{% url 'profile' %}">Profile</a>
+            <form action="{% url 'logout' %}" method="post">
+              {% csrf_token %}
+              <button type="submit">Logout</button>
+            </form>
+          </nav>
+        </aside>
+        <main class="content">
+          <div class="topbar">
+            <div>
+              <h1>{% block heading %}Legal Case Management{% endblock %}</h1>
+              {% block subheading %}{% endblock %}
+            </div>
+            <div class="actions">{% block actions %}{% endblock %}</div>
+          </div>
+          {% if messages %}
+            <ul class="messages">
+              {% for message in messages %}
+                <li class="{{ message.tags }}">{{ message }}</li>
+              {% endfor %}
+            </ul>
+          {% endif %}
+          {% block content %}{% endblock %}
+        </main>
+      </div>
+    {% else %}
+      {% block public_content %}{% endblock %}
+    {% endif %}
+  </body>
+</html>

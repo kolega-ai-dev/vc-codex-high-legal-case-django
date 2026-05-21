@@ -1,0 +1,23 @@
+{% extends "cases/base.html" %}
+{% block heading %}Retention settings{% endblock %}
+{% block content %}
+  <section class="grid grid-2">
+    <div class="panel">
+      <h2>Add retention rule</h2>
+      <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Save</button>
+      </form>
+    </div>
+    <div class="panel">
+      <h2>Rules</h2>
+      <table>
+        <tr><th>Name</th><th>Practice area</th><th>Years</th><th>Hold</th></tr>
+        {% for setting in settings_list %}
+          <tr><td>{{ setting.name }}</td><td>{{ setting.practice_area|default:"All" }}</td><td>{{ setting.retention_years }}</td><td>{{ setting.legal_hold|yesno:"yes,no" }}</td></tr>
+        {% endfor %}
+      </table>
+    </div>
+  </section>
+{% endblock %}

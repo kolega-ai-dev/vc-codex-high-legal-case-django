@@ -1,0 +1,33 @@
+{% extends "cases/base.html" %}
+{% block heading %}Matters{% endblock %}
+{% block actions %}
+  {% if is_staff_role_user %}<a class="button" href="{% url 'matter_create' %}">Open matter</a>{% endif %}
+{% endblock %}
+{% block content %}
+  <section class="panel">
+    <form method="get" class="filter-row">
+      <p><label>Search</label><input name="q" value="{{ request.GET.q }}"></p>
+      <p><label>Status</label><input name="status" value="{{ request.GET.status }}" placeholder="open"></p>
+      <p>
+        <label>Practice area</label>
+        <select name="practice_area">
+          <option value="">Any</option>
+          {% for area in practice_areas %}<option value="{{ area.pk }}" {% if request.GET.practice_area == area.pk|stringformat:"s" %}selected{% endif %}>{{ area.name }}</option>{% endfor %}
+        </select>
+      </p>
+      {% if is_staff_role_user %}
+        <p>
+          <label>User</label>
+          <select name="user">
+            <option value="">Any</option>
+            {% for staff in staff_users %}<option value="{{ staff.pk }}" {% if request.GET.user == staff.pk|stringformat:"s" %}selected{% endif %}>{{ staff.get_full_name|default:staff.username }}</option>{% endfor %}
+          </select>
+        </p>
+      {% endif %}
+      <p><button type="submit">Filter</button></p>
+    </form>
+  </section>
+  <section class="panel">
+    {% include "cases/partials/matter_table.html" with matters=matters %}
+  </section>
+{% endblock %}

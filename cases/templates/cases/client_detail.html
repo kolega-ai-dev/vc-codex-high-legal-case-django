@@ -1,0 +1,21 @@
+{% extends "cases/base.html" %}
+{% block heading %}{{ client_record.name }}{% endblock %}
+{% block actions %}
+  {% if is_staff_role_user %}<a class="button secondary" href="{% url 'client_update' client_record.pk %}">Edit client</a>{% endif %}
+{% endblock %}
+{% block content %}
+  <section class="metadata">
+    <div><span>Email</span>{{ client_record.contact_email }}</div>
+    <div><span>Phone</span>{{ client_record.phone|default:"-" }}</div>
+    <div><span>Status</span>{{ client_record.get_status_display }}</div>
+    <div><span>Conflict</span>{{ client_record.get_conflict_status_display }}</div>
+  </section>
+  <section class="panel">
+    <h2>Conflict metadata</h2>
+    <p>{{ client_record.conflict_notes|default:"No conflict notes recorded."|linebreaksbr }}</p>
+  </section>
+  <section class="panel">
+    <h2>Matters</h2>
+    {% include "cases/partials/matter_table.html" with matters=matters %}
+  </section>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends "cases/base.html" %}
+{% block heading %}Client portal{% endblock %}
+{% block content %}
+  <section class="grid grid-2">
+    <div class="panel">
+      <h2>Your matters</h2>
+      {% include "cases/partials/matter_table.html" with matters=matters %}
+    </div>
+    <div class="panel">
+      <h2>Open shared tasks</h2>
+      {% include "cases/partials/task_table.html" with tasks=tasks %}
+    </div>
+  </section>
+  <section class="grid grid-2">
+    <div class="panel">
+      <h2>Shared documents</h2>
+      {% include "cases/partials/document_table.html" with documents=documents %}
+    </div>
+    <div class="panel">
+      <h2>Messages</h2>
+      {% if messages_list %}
+        <ul class="timeline">
+          {% for item in messages_list %}
+            <li><a href="{% url 'matter_detail' item.matter.pk %}">{{ item.matter.title }}</a><br>{{ item.body|linebreaksbr }}</li>
+          {% endfor %}
+        </ul>
+      {% else %}<p class="empty">No matter messages yet.</p>{% endif %}
+    </div>
+  </section>
+{% endblock %}

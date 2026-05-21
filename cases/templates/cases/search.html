@@ -1,0 +1,54 @@
+{% extends "cases/base.html" %}
+{% block heading %}Search and reporting{% endblock %}
+{% block actions %}
+  {% if is_staff_role_user %}
+    <a class="button secondary" href="{% url 'export_matters' %}">Matter CSV</a>
+    <a class="button secondary" href="{% url 'export_documents' %}">Document CSV</a>
+  {% endif %}
+{% endblock %}
+{% block content %}
+  <section class="panel">
+    <form method="get" class="filter-row">
+      {{ form.as_p }}
+      <p><button type="submit">Search</button></p>
+    </form>
+  </section>
+  <section class="grid grid-2">
+    <div class="panel">
+      <h2>Matters</h2>
+      {% include "cases/partials/matter_table.html" with matters=results.matters %}
+    </div>
+    {% if is_staff_role_user %}
+      <div class="panel">
+        <h2>Clients</h2>
+        {% if results.clients %}
+          <table>
+            <tr><th>Name</th><th>Email</th><th>Status</th></tr>
+            {% for item in results.clients %}
+              <tr><td><a href="{% url 'client_detail' item.pk %}">{{ item.name }}</a></td><td>{{ item.contact_email }}</td><td>{{ item.get_status_display }}</td></tr>
+            {% endfor %}
+          </table>
+        {% else %}<p class="empty">No client results.</p>{% endif %}
+      </div>
+    {% endif %}
+    <div class="panel">
+      <h2>Tasks</h2>
+      {% include "cases/partials/task_table.html" with tasks=results.tasks %}
+    </div>
+    <div class="panel">
+      <h2>Documents</h2>
+      {% include "cases/partials/document_table.html" with documents=results.documents %}
+    </div>
+    <div class="panel">
+      <h2>Deadlines</h2>
+      {% if results.deadlines %}
+        <table>
+          <tr><th>Deadline</th><th>Matter</th><th>Due</th><th>Status</th></tr>
+          {% for item in results.deadlines %}
+            <tr><td>{{ item.title }}</td><td><a href="{% url 'matter_detail' item.matter.pk %}">{{ item.matter.title }}</a></td><td>{{ item.due_date }}</td><td>{{ item.get_status_display }}</td></tr>
+          {% endfor %}
+        </table>
+      {% else %}<p class="empty">No deadline results.</p>{% endif %}
+    </div>
+  </section>
+{% endblock %}

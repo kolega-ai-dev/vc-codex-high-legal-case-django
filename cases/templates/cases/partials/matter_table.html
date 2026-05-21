@@ -1,0 +1,15 @@
+{% if matters %}
+  <table>
+    <tr><th>Matter</th><th>Client</th><th>Status</th><th>Target</th></tr>
+    {% for matter in matters %}
+      <tr>
+        <td><a href="{% url 'matter_detail' matter.pk %}">{{ matter.title }}</a><br><span class="muted">{{ matter.practice_area.name }}</span></td>
+        <td>{{ matter.client.name }}</td>
+        <td><span class="badge">{{ matter.get_status_display }}</span></td>
+        <td>{{ matter.target_resolution_date|default:"-" }}</td>
+      </tr>
+    {% endfor %}
+  </table>
+{% else %}
+  <p class="empty">No matters match this view.</p>
+{% endif %}

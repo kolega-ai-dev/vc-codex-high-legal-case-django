@@ -1,0 +1,22 @@
+{% extends "cases/base.html" %}
+{% block heading %}Import and export{% endblock %}
+{% block content %}
+  <section class="grid grid-2">
+    <div class="panel">
+      <h2>CSV import</h2>
+      <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Import</button>
+      </form>
+      <p class="muted">Client CSV: name, client_type, email, phone, address, status, conflict_status, conflict_notes.</p>
+      <p class="muted">Matter CSV: title, client_email, practice_area, lead_attorney_email, assigned_paralegal_email, status, sensitivity, deadline, description.</p>
+    </div>
+    <div class="panel">
+      <h2>Exports</h2>
+      <p><a class="button secondary" href="{% url 'export_matters' %}">Matter inventory CSV</a></p>
+      <p><a class="button secondary" href="{% url 'export_deadlines' %}">Deadline report CSV</a></p>
+      <p><a class="button secondary" href="{% url 'export_documents' %}">Document inventory CSV</a></p>
+    </div>
+  </section>
+{% endblock %}

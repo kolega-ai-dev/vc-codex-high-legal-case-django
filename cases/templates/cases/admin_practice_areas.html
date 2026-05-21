@@ -1,0 +1,23 @@
+{% extends "cases/base.html" %}
+{% block heading %}Practice areas{% endblock %}
+{% block content %}
+  <section class="grid grid-2">
+    <div class="panel">
+      <h2>Add practice area</h2>
+      <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Save</button>
+      </form>
+    </div>
+    <div class="panel">
+      <h2>Configured areas</h2>
+      <table>
+        <tr><th>Name</th><th>Status</th><th>Description</th></tr>
+        {% for area in areas %}
+          <tr><td>{{ area.name }}</td><td>{{ area.active|yesno:"active,inactive" }}</td><td>{{ area.description }}</td></tr>
+        {% endfor %}
+      </table>
+    </div>
+  </section>
+{% endblock %}

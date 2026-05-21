@@ -1,0 +1,14 @@
+{% extends "cases/base.html" %}
+{% block public_content %}
+  <div class="login-wrap">
+    <h1>Legal Case Management</h1>
+    <p class="muted">Secure matter workspace for firm staff and client portal users.</p>
+    {% if form.errors %}<p class="badge danger">Login failed. Check your username and password.</p>{% endif %}
+    <form method="post">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <button type="submit">Login</button>
+    </form>
+    <p><a href="{% url 'password_reset' %}">Reset password</a></p>
+  </div>
+{% endblock %}

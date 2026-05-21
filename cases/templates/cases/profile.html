@@ -1,0 +1,22 @@
+{% extends "cases/base.html" %}
+{% block heading %}Profile{% endblock %}
+{% block content %}
+  <section class="grid grid-2">
+    <div class="panel">
+      <h2>Account details</h2>
+      <form method="post">
+        {% csrf_token %}
+        {{ profile_form.as_p }}
+        <button type="submit" name="profile_submit">Update profile</button>
+      </form>
+    </div>
+    <div class="panel">
+      <h2>Password</h2>
+      <form method="post">
+        {% csrf_token %}
+        {{ password_form.as_p }}
+        <button type="submit" name="password_submit">Change password</button>
+      </form>
+    </div>
+  </section>
+{% endblock %}

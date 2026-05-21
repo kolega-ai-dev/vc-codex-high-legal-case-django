@@ -1,0 +1,12 @@
+{% extends "cases/base.html" %}
+{% block heading %}{{ title }}{% endblock %}
+{% block content %}
+  <section class="panel">
+    <form method="post">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <button type="submit">Save</button>
+      <a class="button secondary" href="{{ request.META.HTTP_REFERER|default:'/' }}">Cancel</a>
+    </form>
+  </section>
+{% endblock %}

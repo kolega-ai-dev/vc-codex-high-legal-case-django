@@ -1,0 +1,12 @@
+{% extends "cases/base.html" %}
+{% block public_content %}
+  <div class="login-wrap">
+    <h1>Accept invite</h1>
+    <p class="muted">{{ invite.email }} invited as {{ invite.get_role_display }}.</p>
+    <form method="post">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <button type="submit">Create account</button>
+    </form>
+  </div>
+{% endblock %}

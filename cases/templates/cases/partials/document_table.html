@@ -1,0 +1,16 @@
+{% if documents %}
+  <table>
+    <tr><th>Document</th><th>Matter</th><th>Category</th><th>Visibility</th><th>Versions</th></tr>
+    {% for document in documents %}
+      <tr>
+        <td><a href="{% url 'document_detail' document.pk %}">{{ document.title }}</a><br><span class="muted">{{ document.tags|default:"No tags" }}</span></td>
+        <td><a href="{% url 'matter_detail' document.matter.pk %}">{{ document.matter.title }}</a></td>
+        <td>{{ document.get_category_display }}</td>
+        <td><span class="badge">{{ document.get_visibility_display }}</span></td>
+        <td>{{ document.versions.count }}</td>
+      </tr>
+    {% endfor %}
+  </table>
+{% else %}
+  <p class="empty">No documents match this view.</p>
+{% endif %}

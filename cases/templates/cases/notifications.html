@@ -1,0 +1,25 @@
+{% extends "cases/base.html" %}
+{% block heading %}Notifications{% endblock %}
+{% block content %}
+  <section class="panel">
+    {% if items %}
+      <ul class="timeline">
+        {% for item in items %}
+          <li>
+            <strong>{{ item.title }}</strong>
+            <p>{{ item.body }}</p>
+            <span class="muted">{{ item.created_at }}{% if item.read_at %} · read{% endif %}</span>
+            {% if not item.read_at %}
+              <form method="post" action="{% url 'notification_read' item.pk %}">
+                {% csrf_token %}
+                <button type="submit" class="secondary">Open</button>
+              </form>
+            {% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="empty">No notifications.</p>
+    {% endif %}
+  </section>
+{% endblock %}

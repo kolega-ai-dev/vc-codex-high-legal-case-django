@@ -1,0 +1,16 @@
+{% if tasks %}
+  <table>
+    <tr><th>Task</th><th>Matter</th><th>Assignee</th><th>Due</th><th>Status</th></tr>
+    {% for task in tasks %}
+      <tr>
+        <td>{{ task.title }}<br><span class="muted">{{ task.get_priority_display }}</span></td>
+        <td><a href="{% url 'matter_detail' task.matter.pk %}">{{ task.matter.title }}</a></td>
+        <td>{{ task.assignee.get_full_name|default:task.assignee.username }}</td>
+        <td>{{ task.deadline }}</td>
+        <td><span class="badge">{{ task.get_status_display }}</span></td>
+      </tr>
+    {% endfor %}
+  </table>
+{% else %}
+  <p class="empty">No tasks match this view.</p>
+{% endif %}

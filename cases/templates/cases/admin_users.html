@@ -1,0 +1,43 @@
+{% extends "cases/base.html" %}
+{% block heading %}User management{% endblock %}
+{% block content %}
+  <section class="grid grid-2">
+    <div class="panel">
+      <h2>Users</h2>
+      <table>
+        <tr><th>User</th><th>Email</th><th>Role</th><th>Status</th><th></th></tr>
+        {% for item in users_list %}
+          <tr>
+            <td>{{ item.get_full_name|default:item.username }}</td>
+            <td>{{ item.email }}</td>
+            <td>{{ item.profile.get_role_display }}</td>
+            <td>{% if item.is_active %}<span class="badge ok">enabled</span>{% else %}<span class="badge danger">disabled</span>{% endif %}</td>
+            <td><a class="button secondary" href="{% url 'admin_user_edit' item.pk %}">Edit</a></td>
+          </tr>
+        {% endfor %}
+      </table>
+    </div>
+    <div class="panel">
+      <h2>Create invite</h2>
+      <form method="post">
+        {% csrf_token %}
+        {{ invite_form.as_p }}
+        <button type="submit">Create invite</button>
+      </form>
+      <h2>Recent invites</h2>
+      {% if invites %}
+        <table>
+          <tr><th>Email</th><th>Role</th><th>Status</th><th>Link</th></tr>
+          {% for invite in invites %}
+            <tr>
+              <td>{{ invite.email }}</td>
+              <td>{{ invite.get_role_display }}</td>
+              <td>{% if invite.accepted_at %}accepted{% elif invite.is_open %}open{% else %}expired{% endif %}</td>
+              <td>{% if invite.is_open %}<a href="{% url 'accept_invite' invite.token %}">open</a>{% endif %}</td>
+            </tr>
+          {% endfor %}
+        </table>
+      {% endif %}
+    </div>
+  </section>
+{% endblock %}

@@ -1,0 +1,40 @@
+{% extends "cases/base.html" %}
+{% block heading %}Deadline calendar{% endblock %}
+{% block actions %}
+  {% if is_staff_role_user %}<a class="button secondary" href="{% url 'export_deadlines' %}">Export CSV</a>{% endif %}
+{% endblock %}
+{% block content %}
+  <section class="panel">
+    <form method="get" class="filter-row">
+      <p><label>Status</label><input name="status" value="{{ request.GET.status }}" placeholder="upcoming"></p>
+      <p><label>Start</label><input type="date" name="start" value="{{ request.GET.start }}"></p>
+      <p><label>End</label><input type="date" name="end" value="{{ request.GET.end }}"></p>
+      <p><button type="submit">Filter</button></p>
+    </form>
+  </section>
+  <section class="panel">
+    {% if deadlines %}
+      <table>
+        <tr><th>Deadline</th><th>Matter</th><th>Due</th><th>Reminder</th><th>Responsible</th><th>Status</th><th></th></tr>
+        {% for deadline in deadlines %}
+          <tr>
+            <td>{{ deadline.title }}</td>
+            <td><a href="{% url 'matter_detail' deadline.matter.pk %}">{{ deadline.matter.title }}</a></td>
+            <td>{{ deadline.due_date }}</td>
+            <td>{{ deadline.reminder_date }}</td>
+            <td>{{ deadline.responsible_user.get_full_name|default:deadline.responsible_user.username }}</td>
+            <td><span class="badge">{{ deadline.get_status_display }}</span></td>
+            <td>
+              {% if is_staff_role_user and deadline.status != "completed" %}
+                <form method="post" action="{% url 'deadline_complete' deadline.pk %}">
+                  {% csrf_token %}
+                  <button type="submit" class="secondary">Complete</button>
+                </form>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </table>
+    {% else %}<p class="empty">No deadlines found.</p>{% endif %}
+  </section>
+{% endblock %}

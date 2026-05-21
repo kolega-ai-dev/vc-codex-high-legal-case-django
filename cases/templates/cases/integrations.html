@@ -1,0 +1,53 @@
+{% extends "cases/base.html" %}
+{% block heading %}Integration settings{% endblock %}
+{% block content %}
+  {% if raw_key %}
+    <section class="panel">
+      <h2>New API key</h2>
+      <p><code>{{ raw_key }}</code></p>
+      <p class="muted">The full key is shown once.</p>
+    </section>
+  {% endif %}
+  <section class="grid grid-2">
+    <div class="panel">
+      <h2>API keys</h2>
+      <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="form_type" value="api_key">
+        {{ key_form.as_p }}
+        <button type="submit">Create key</button>
+      </form>
+      {% if keys %}
+        <table>
+          <tr><th>Name</th><th>Prefix</th><th>Last used</th><th>Status</th><th></th></tr>
+          {% for key in keys %}
+            <tr>
+              <td>{{ key.name }}</td>
+              <td>{{ key.key_prefix }}</td>
+              <td>{{ key.last_used_at|default:"never" }}</td>
+              <td>{{ key.active|yesno:"active,revoked" }}</td>
+              <td>{% if key.active %}<form method="post" action="{% url 'revoke_api_key' key.pk %}">{% csrf_token %}<button type="submit" class="danger">Revoke</button></form>{% endif %}</td>
+            </tr>
+          {% endfor %}
+        </table>
+      {% endif %}
+    </div>
+    <div class="panel">
+      <h2>Webhook mocks</h2>
+      <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="form_type" value="webhook">
+        {{ webhook_form.as_p }}
+        <button type="submit">Save webhook</button>
+      </form>
+      {% if webhooks %}
+        <table>
+          <tr><th>Name</th><th>Event</th><th>Status</th></tr>
+          {% for webhook in webhooks %}
+            <tr><td>{{ webhook.name }}</td><td>{{ webhook.get_event_type_display }}</td><td>{{ webhook.last_status }}</td></tr>
+          {% endfor %}
+        </table>
+      {% endif %}
+    </div>
+  </section>
+{% endblock %}

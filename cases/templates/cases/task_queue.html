@@ -1,0 +1,45 @@
+{% extends "cases/base.html" %}
+{% block heading %}Task queue{% endblock %}
+{% block content %}
+  <section class="panel">
+    <form method="get" class="filter-row">
+      <p><label>Status</label><input name="status" value="{{ request.GET.status }}" placeholder="open"></p>
+      {% if is_staff_role_user %}
+        <p>
+          <label>Assignee</label>
+          <select name="assignee">
+            <option value="">Any</option>
+            {% for staff in staff_users %}<option value="{{ staff.pk }}" {% if request.GET.assignee == staff.pk|stringformat:"s" %}selected{% endif %}>{{ staff.get_full_name|default:staff.username }}</option>{% endfor %}
+          </select>
+        </p>
+      {% endif %}
+      <p><button type="submit">Filter</button></p>
+    </form>
+  </section>
+  <section class="panel">
+    {% if tasks %}
+      <table>
+        <tr><th>Task</th><th>Matter</th><th>Assignee</th><th>Due</th><th>Status</th><th></th></tr>
+        {% for task in tasks %}
+          <tr>
+            <td>{{ task.title }}<br><span class="muted">{{ task.notes|truncatechars:80 }}</span></td>
+            <td><a href="{% url 'matter_detail' task.matter.pk %}">{{ task.matter.title }}</a></td>
+            <td>{{ task.assignee.get_full_name|default:task.assignee.username }}</td>
+            <td>{{ task.deadline }}</td>
+            <td><span class="badge">{{ task.get_status_display }}</span></td>
+            <td>
+              {% if is_staff_role_user %}
+                <a class="button secondary" href="{% url 'task_update' task.pk %}">Edit</a>
+                <form method="post" action="{% url 'task_status_update' task.pk %}">
+                  {% csrf_token %}
+                  <input type="hidden" name="status" value="completed">
+                  <button type="submit" class="secondary">Complete</button>
+                </form>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </table>
+    {% else %}<p class="empty">No tasks match this queue.</p>{% endif %}
+  </section>
+{% endblock %}

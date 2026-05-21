@@ -1,0 +1,42 @@
+{% extends "cases/base.html" %}
+{% block heading %}Attorney dashboard{% endblock %}
+{% block actions %}
+  <a class="button" href="{% url 'matter_create' %}">Open matter</a>
+  <a class="button secondary" href="{% url 'export_deadlines' %}">Export deadlines</a>
+{% endblock %}
+{% block content %}
+  <section class="grid grid-2">
+    <div class="panel">
+      <h2>Assigned matters</h2>
+      {% include "cases/partials/matter_table.html" with matters=assigned_matters %}
+    </div>
+    <div class="panel">
+      <h2>Urgent deadlines</h2>
+      {% if urgent_deadlines %}
+        <ul class="timeline">
+          {% for deadline in urgent_deadlines %}
+            <li><a href="{% url 'matter_detail' deadline.matter.pk %}">{{ deadline.title }}</a><br><span class="muted">{{ deadline.matter.title }} due {{ deadline.due_date }}</span></li>
+          {% endfor %}
+        </ul>
+      {% else %}<p class="empty">No urgent deadlines.</p>{% endif %}
+    </div>
+    <div class="panel">
+      <h2>Open tasks</h2>
+      {% include "cases/partials/task_table.html" with tasks=open_tasks %}
+    </div>
+    <div class="panel">
+      <h2>Draft client messages</h2>
+      {% if draft_messages %}
+        <ul class="timeline">
+          {% for item in draft_messages %}
+            <li><a href="{% url 'matter_detail' item.matter.pk %}">{{ item.matter.title }}</a><br>{{ item.body|truncatechars:110 }}</li>
+          {% endfor %}
+        </ul>
+      {% else %}<p class="empty">No client message drafts awaiting review.</p>{% endif %}
+    </div>
+  </section>
+  <section class="panel">
+    <h2>Recent document activity</h2>
+    {% include "cases/partials/document_table.html" with documents=recent_documents %}
+  </section>
+{% endblock %}

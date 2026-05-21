@@ -1,0 +1,6 @@
+{% extends "cases/dashboard_attorney.html" %}
+{% block heading %}Paralegal dashboard{% endblock %}
+{% block actions %}
+  <a class="button secondary" href="{% url 'task_queue' %}">Task queue</a>
+  <a class="button secondary" href="{% url 'deadline_calendar' %}">Calendar</a>
+{% endblock %}

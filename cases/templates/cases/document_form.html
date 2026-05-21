@@ -1,0 +1,14 @@
+{% extends "cases/base.html" %}
+{% block heading %}{{ title }}{% endblock %}
+{% block subheading %}<p class="muted">{{ matter.title }}</p>{% endblock %}
+{% block content %}
+  <section class="panel">
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      {{ form.as_p }}
+      {{ upload_form.as_p }}
+      <button type="submit">Upload</button>
+      <a class="button secondary" href="{% url 'matter_detail' matter.pk %}">Cancel</a>
+    </form>
+  </section>
+{% endblock %}

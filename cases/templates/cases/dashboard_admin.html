@@ -1,0 +1,45 @@
+{% extends "cases/base.html" %}
+{% block heading %}Firm admin dashboard{% endblock %}
+{% block actions %}
+  <a class="button" href="{% url 'matter_create' %}">New matter</a>
+  <a class="button secondary" href="{% url 'import_export' %}">Import / export</a>
+{% endblock %}
+{% block content %}
+  <section class="grid grid-3">
+    <div class="stat"><span>Users</span><strong>{{ user_count }}</strong></div>
+    {% for row in matter_counts %}
+      <div class="stat"><span>{{ row.status }}</span><strong>{{ row.total }}</strong></div>
+    {% endfor %}
+  </section>
+  <section class="grid grid-2">
+    <div class="panel">
+      <h2>Conflict review queue</h2>
+      {% if conflict_reviews %}
+        <table>
+          <tr><th>Matter</th><th>Client</th><th>Attorney</th></tr>
+          {% for matter in conflict_reviews %}
+            <tr>
+              <td><a href="{% url 'matter_detail' matter.pk %}">{{ matter.title }}</a></td>
+              <td>{{ matter.client.name }}</td>
+              <td>{{ matter.lead_attorney.get_full_name|default:matter.lead_attorney.username }}</td>
+            </tr>
+          {% endfor %}
+        </table>
+      {% else %}<p class="empty">No matters waiting for conflict review.</p>{% endif %}
+    </div>
+    <div class="panel">
+      <h2>Upcoming deadline risk</h2>
+      {% if deadline_alerts %}
+        <ul class="timeline">
+          {% for deadline in deadline_alerts %}
+            <li><a href="{% url 'matter_detail' deadline.matter.pk %}">{{ deadline.title }}</a> due {{ deadline.due_date }} for {{ deadline.responsible_user.get_full_name|default:deadline.responsible_user.username }}</li>
+          {% endfor %}
+        </ul>
+      {% else %}<p class="empty">No urgent deadlines.</p>{% endif %}
+    </div>
+  </section>
+  <section class="panel">
+    <h2>Recent audit events</h2>
+    {% include "cases/partials/audit_table.html" with logs=recent_audits %}
+  </section>
+{% endblock %}

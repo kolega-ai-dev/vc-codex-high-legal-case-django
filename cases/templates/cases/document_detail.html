@@ -1,0 +1,52 @@
+{% extends "cases/base.html" %}
+{% block heading %}{{ document.title }}{% endblock %}
+{% block subheading %}<p class="muted">{{ document.matter.title }} · {{ document.get_category_display }}</p>{% endblock %}
+{% block actions %}
+  {% if latest %}<a class="button" href="{% url 'document_download' latest.pk %}">Download latest</a>{% endif %}
+{% endblock %}
+{% block content %}
+  <section class="metadata">
+    <div><span>Visibility</span>{{ document.get_visibility_display }}</div>
+    <div><span>Category</span>{{ document.get_category_display }}</div>
+    <div><span>Tags</span>{{ document.tags|default:"-" }}</div>
+    <div><span>Versions</span>{{ versions.count }}</div>
+  </section>
+  {% if can_manage %}
+    <section class="grid grid-2">
+      <div class="panel">
+        <h2>Sharing controls</h2>
+        <form method="post" action="{% url 'document_share_update' document.pk %}">
+          {% csrf_token %}
+          {{ share_form.as_p }}
+          <button type="submit">Save sharing</button>
+        </form>
+      </div>
+      <div class="panel">
+        <h2>Upload new version</h2>
+        <form method="post" action="{% url 'document_version_create' document.pk %}" enctype="multipart/form-data">
+          {% csrf_token %}
+          {{ version_form.as_p }}
+          <button type="submit">Add version</button>
+        </form>
+      </div>
+    </section>
+  {% endif %}
+  <section class="panel">
+    <h2>Version history</h2>
+    {% if versions %}
+      <table>
+        <tr><th>Version</th><th>Uploaded</th><th>By</th><th>Filename</th><th>Size</th><th></th></tr>
+        {% for version in versions %}
+          <tr>
+            <td>v{{ version.version_number }}</td>
+            <td>{{ version.created_at }}</td>
+            <td>{{ version.uploaded_by.get_full_name|default:version.uploaded_by.username }}</td>
+            <td>{{ version.original_filename }}</td>
+            <td>{{ version.size }} bytes</td>
+            <td><a class="button secondary" href="{% url 'document_download' version.pk %}">Download</a></td>
+          </tr>
+        {% endfor %}
+      </table>
+    {% else %}<p class="empty">No versions stored.</p>{% endif %}
+  </section>
+{% endblock %}

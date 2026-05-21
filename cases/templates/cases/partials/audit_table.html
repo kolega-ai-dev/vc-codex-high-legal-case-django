@@ -1,0 +1,16 @@
+{% if logs %}
+  <table>
+    <tr><th>When</th><th>Actor</th><th>Action</th><th>Object</th><th>Context</th></tr>
+    {% for log in logs %}
+      <tr>
+        <td>{{ log.created_at }}</td>
+        <td>{% if log.actor %}{{ log.actor.get_full_name|default:log.actor.username }}{% else %}system{% endif %}</td>
+        <td>{{ log.action }}</td>
+        <td>{{ log.object_type }} {{ log.object_id }}</td>
+        <td>{% if log.matter %}<a href="{% url 'matter_detail' log.matter.pk %}">{{ log.matter.title }}</a>{% elif log.client %}{{ log.client.name }}{% else %}-{% endif %}</td>
+      </tr>
+    {% endfor %}
+  </table>
+{% else %}
+  <p class="empty">No audit entries found.</p>
+{% endif %}
